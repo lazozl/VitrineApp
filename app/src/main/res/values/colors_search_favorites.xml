@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="sf_border">#E2E8F0</color>
+    <color name="sf_favorite_active">#DC2626</color>
+    <color name="sf_favorite_inactive">#94A3B8</color>
+    <color name="sf_available_bg">#E6F4EA</color>
+    <color name="sf_available_text">#245E4D</color>
+    <color name="sf_unavailable_bg">#FEE2E2</color>
+    <color name="sf_unavailable_text">#DC2626</color>
+</resources>
