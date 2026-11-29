@@ -150,9 +150,7 @@ class SessionManager(context: Context) {
 
     fun isLoggedIn(): Boolean = !getAccessToken().isNullOrBlank()
 
-    fun clearSession() {
-        file.delete()
-    }
+    fun clearSession(): Boolean = file.delete() || !file.exists()
 
     private fun encode(data: ByteArray): String =
         Base64.encodeToString(data, Base64.NO_WRAP)

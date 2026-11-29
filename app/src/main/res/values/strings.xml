@@ -1,3 +1,8 @@
 <resources>
     <string name="app_name">VitrineApp</string>
+    <string name="profile_title">Profile</string>
+    <string name="profile_email">Email address</string>
+    <string name="profile_email_unavailable">Email unavailable</string>
+    <string name="profile_logout">Log out</string>
+    <string name="profile_logout_failed">Could not log out. Please try again.</string>
 </resources>
