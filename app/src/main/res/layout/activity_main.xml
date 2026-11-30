@@ -7,14 +7,38 @@
     android:layout_height="match_parent"
     tools:context=".MainActivity">
 
-    <com.google.android.material.button.MaterialButton
-        android:id="@+id/open_profile"
-        android:layout_width="wrap_content"
+    <LinearLayout
+        android:layout_width="200dp"
         android:layout_height="wrap_content"
-        android:text="@string/profile_title"
+        android:orientation="vertical"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent" />
+        app:layout_constraintTop_toTopOf="parent">
+
+        <Button
+            android:id="@+id/open_home"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Products" />
+
+        <Button
+            android:id="@+id/open_cart"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Cart" />
+
+        <Button
+            android:id="@+id/open_orders"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="My Orders" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/open_profile"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/profile_title" />
+    </LinearLayout>
 
 </androidx.constraintlayout.widget.ConstraintLayout>
