@@ -1,12 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="sf_search_title">Search</string>
+    <string name="sf_back">Back</string>
     <string name="sf_search_hint">Search products or services…</string>
     <string name="sf_filter">Filters</string>
     <string name="sf_filters_title">Filter Products</string>
     <string name="sf_vitrine_label">Vitrine</string>
     <string name="sf_category_label">Category</string>
+    <string name="sf_availability_label">Availability</string>
     <string name="sf_all_vitrines">All Vitrines</string>
     <string name="sf_all_categories">All Categories</string>
+    <string name="sf_all_availability">All</string>
     <string name="sf_min_price">Min Price (SAR)</string>
     <string name="sf_max_price">Max Price (SAR)</string>
     <string name="sf_available_only">Available products only</string>

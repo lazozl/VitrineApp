@@ -37,9 +37,9 @@ interface SearchFavoritesApiService {
     suspend fun searchProducts(
         @Query("select") select: String = "*,category:categories(name)",
         @Query("name") nameFilter: String? = null,
-        @Query("group_id") groupIdFilter: String? = null,
         @Query("category_id") categoryIdFilter: String? = null,
-        @Query("price") priceFilters: List<String>? = null,
+        @Query("price") priceFilter: String? = null,
+        @Query("and") andFilter: String? = null,
         @Query("is_available") availableFilter: String? = null,
         @Query("order") order: String = "created_at.desc"
     ): Response<List<ProductDto>>

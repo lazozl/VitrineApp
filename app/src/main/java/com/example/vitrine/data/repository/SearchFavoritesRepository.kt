@@ -1,16 +1,19 @@
 package com.example.vitrine.data.repository
 
+import android.content.Context
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import com.example.vitrine.data.api.SearchFavoritesApiService
 import com.example.vitrine.data.api.SupabaseConfig
 import com.example.vitrine.data.api.SupabaseSearchFavoritesClient
 import com.example.vitrine.data.model.AddFavoriteRequest
+import com.example.vitrine.data.model.AvailabilityFilter
 import com.example.vitrine.data.model.CategoryDto
 import com.example.vitrine.data.model.ProductDto
 import com.example.vitrine.data.model.SearchFilterState
 import com.example.vitrine.data.model.SupabaseAuthRequest
 import com.example.vitrine.data.model.VitrineDto
+import java.util.Locale
 
 object SearchFavoritesRepository {
 
@@ -23,6 +26,19 @@ object SearchFavoritesRepository {
 
     private val categoriesCache = mutableMapOf<String, String>()
     private val vitrinesCache = mutableMapOf<String, String>()
+
+    fun syncTokenFromSession(context: Context) {
+        runCatching {
+            val clazz = Class.forName("com.example.vitrine.utils.SessionManager")
+            val ctor = clazz.getConstructor(Context::class.java)
+            val manager = ctor.newInstance(context.applicationContext)
+            val method = clazz.getMethod("getAccessToken")
+            val token = method.invoke(manager) as? String
+            if (!token.isNullOrBlank()) {
+                SupabaseConfig.accessToken = token
+            }
+        }
+    }
 
     suspend fun ensureAuthenticated(): Result<Unit> {
         if (!SupabaseConfig.accessToken.isNullOrBlank()) {
@@ -51,6 +67,7 @@ object SearchFavoritesRepository {
                 val list = response.body().orEmpty()
                 vitrinesCache.clear()
                 list.forEach { vitrine ->
+                    vitrinesCache[vitrine.id] = vitrine.name
                     vitrine.groupId?.let { vitrinesCache[it] = vitrine.name }
                 }
                 list
@@ -83,27 +100,52 @@ object SearchFavoritesRepository {
             if (favoriteIdsSet.isEmpty()) {
                 syncFavoriteIdsSilently()
             }
+            if (categoriesCache.isEmpty()) {
+                getCategories()
+            }
+            if (vitrinesCache.isEmpty()) {
+                getVitrines()
+            }
 
-            val trimmedQuery = filter.query.trim()
+            val trimmedQuery = filter.query.trim().replace("*", "")
             val nameParam = if (trimmedQuery.isNotEmpty()) "ilike.*$trimmedQuery*" else null
-            val groupIdParam = filter.vitrineGroupId?.let { "eq.$it" }
             val categoryIdParam = filter.categoryId?.let { "eq.$it" }
-            val availableParam = if (filter.availableOnly) "eq.true" else null
+            val availableParam = when (filter.availability) {
+                AvailabilityFilter.ALL -> null
+                AvailabilityFilter.AVAILABLE -> "eq.true"
+                AvailabilityFilter.UNAVAILABLE -> "eq.false"
+            }
 
-            val priceParams = mutableListOf<String>()
-            filter.minPrice?.let { priceParams.add("gte.$it") }
-            filter.maxPrice?.let { priceParams.add("lte.$it") }
+            val minVal = filter.minPrice
+            val maxVal = filter.maxPrice
+            val singlePriceParam: String?
+            val combinedAndParam: String?
+            if (minVal != null && maxVal != null) {
+                singlePriceParam = null
+                combinedAndParam = "(price.gte.${formatPriceParam(minVal)},price.lte.${formatPriceParam(maxVal)})"
+            } else if (minVal != null) {
+                singlePriceParam = "gte.${formatPriceParam(minVal)}"
+                combinedAndParam = null
+            } else if (maxVal != null) {
+                singlePriceParam = "lte.${formatPriceParam(maxVal)}"
+                combinedAndParam = null
+            } else {
+                singlePriceParam = null
+                combinedAndParam = null
+            }
 
             val response = api.searchProducts(
                 nameFilter = nameParam,
-                groupIdFilter = groupIdParam,
                 categoryIdFilter = categoryIdParam,
-                priceFilters = priceParams.ifEmpty { null },
+                priceFilter = singlePriceParam,
+                andFilter = combinedAndParam,
                 availableFilter = availableParam
             )
 
             if (response.isSuccessful) {
-                response.body().orEmpty().map { enrichProduct(it) }
+                response.body().orEmpty()
+                    .map { enrichProduct(it) }
+                    .filter { product -> matchesFilterLocally(product, filter) }
             } else {
                 throw ApiHttpException(response.code(), "Search failed (${response.code()})")
             }
@@ -180,6 +222,40 @@ object SearchFavoritesRepository {
         }
     }
 
+    private fun matchesFilterLocally(product: ProductDto, filter: SearchFilterState): Boolean {
+        val q = filter.query.trim().lowercase(Locale.ROOT)
+        val matchesQuery = q.isEmpty() ||
+            product.name.lowercase(Locale.ROOT).contains(q) ||
+            (product.description?.lowercase(Locale.ROOT)?.contains(q) == true) ||
+            product.resolvedCategoryName.lowercase(Locale.ROOT).contains(q)
+
+        val matchesVitrine = filter.vitrineId == null || (
+            (product.vitrineId == null && product.groupId == null) ||
+                (product.vitrineId != null && product.vitrineId == filter.vitrineId) ||
+                (product.groupId != null && filter.vitrineGroupId != null && product.groupId == filter.vitrineGroupId)
+            )
+
+        val matchesCategory = filter.categoryId == null || product.categoryId == filter.categoryId
+        val matchesMin = filter.minPrice == null || product.price >= filter.minPrice
+        val matchesMax = filter.maxPrice == null || product.price <= filter.maxPrice
+        val matchesAvailability = when (filter.availability) {
+            AvailabilityFilter.ALL -> true
+            AvailabilityFilter.AVAILABLE -> product.isAvailable
+            AvailabilityFilter.UNAVAILABLE -> !product.isAvailable
+        }
+
+        return matchesQuery && matchesVitrine && matchesCategory &&
+            matchesMin && matchesMax && matchesAvailability
+    }
+
+    private fun formatPriceParam(value: Double): String {
+        return if (value % 1.0 == 0.0) {
+            value.toLong().toString()
+        } else {
+            String.format(Locale.US, "%.2f", value)
+        }
+    }
+
     private suspend fun syncFavoriteIdsSilently() {
         runCatching {
             val response = api.getFavorites()
@@ -196,7 +272,8 @@ object SearchFavoritesRepository {
         val catName = raw.category?.name
             ?: raw.categoryId?.let { categoriesCache[it] }
             ?: ""
-        val vitName = raw.groupId?.let { vitrinesCache[it] }
+        val vitName = raw.vitrineId?.let { vitrinesCache[it] }
+            ?: raw.groupId?.let { vitrinesCache[it] }
             ?: vitrinesCache.values.firstOrNull()
             ?: ""
         return raw.copy(
