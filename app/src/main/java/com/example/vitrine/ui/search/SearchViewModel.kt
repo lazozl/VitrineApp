@@ -5,6 +5,7 @@ import androidx.lifecycle.MediatorLiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.vitrine.data.model.AvailabilityFilter
 import com.example.vitrine.data.model.CategoryDto
 import com.example.vitrine.data.model.ProductDto
 import com.example.vitrine.data.model.SearchFilterState
@@ -42,8 +43,11 @@ class SearchViewModel : ViewModel() {
     }
 
     private var searchJob: Job? = null
+    private var initialized = false
 
-    init {
+    fun initialize() {
+        if (initialized) return
+        initialized = true
         loadFilterMetadata()
         executeSearch(immediate = true)
     }
@@ -84,7 +88,7 @@ class SearchViewModel : ViewModel() {
             FilterChipType.VITRINE -> current.copy(vitrineId = null, vitrineGroupId = null, vitrineName = null)
             FilterChipType.CATEGORY -> current.copy(categoryId = null, categoryName = null)
             FilterChipType.PRICE -> current.copy(minPrice = null, maxPrice = null)
-            FilterChipType.AVAILABILITY -> current.copy(availableOnly = false)
+            FilterChipType.AVAILABILITY -> current.copy(availability = AvailabilityFilter.ALL)
         }
         _filterState.value = updated
         executeSearch(immediate = true)

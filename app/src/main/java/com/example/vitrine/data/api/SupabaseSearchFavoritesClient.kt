@@ -12,6 +12,7 @@ object SupabaseSearchFavoritesClient {
         val original = chain.request()
         val builder = original.newBuilder()
             .header("apikey", SupabaseConfig.ANON_KEY)
+            .header("Accept", "application/json")
             .header("Content-Type", "application/json")
 
         val token = SupabaseConfig.accessToken

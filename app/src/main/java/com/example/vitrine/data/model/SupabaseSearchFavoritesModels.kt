@@ -39,6 +39,7 @@ data class CategoryNameDto(
 data class ProductDto(
     @SerializedName("id") val id: String,
     @SerializedName("category_id") val categoryId: String? = null,
+    @SerializedName("vitrine_id") val vitrineId: String? = null,
     @SerializedName("group_id") val groupId: String? = null,
     @SerializedName("name") val name: String,
     @SerializedName("description") val description: String? = null,
@@ -61,6 +62,12 @@ data class AddFavoriteRequest(
     @SerializedName("product_id") val productId: String
 )
 
+enum class AvailabilityFilter {
+    ALL,
+    AVAILABLE,
+    UNAVAILABLE
+}
+
 data class SearchFilterState(
     val query: String = "",
     val vitrineId: String? = null,
@@ -70,13 +77,13 @@ data class SearchFilterState(
     val categoryName: String? = null,
     val minPrice: Double? = null,
     val maxPrice: Double? = null,
-    val availableOnly: Boolean = false
+    val availability: AvailabilityFilter = AvailabilityFilter.ALL
 ) {
     fun hasActiveFilters(): Boolean {
         return vitrineId != null ||
             categoryId != null ||
             minPrice != null ||
             maxPrice != null ||
-            availableOnly
+            availability != AvailabilityFilter.ALL
     }
 }
