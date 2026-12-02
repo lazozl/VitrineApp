@@ -6,12 +6,10 @@ import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
 import com.example.vitrine.ui.auth.LoginActivity
 
-// Error Handling Reference Table from the API guide (section 6)
 fun showApiError(activity: Activity, code: Int, errorBody: String?) {
     val error = errorBody ?: ""
 
     if (code == 401) {
-        // JWT expired or invalid token -> go to Login
         Toast.makeText(activity, "Session expired, please login again.", Toast.LENGTH_SHORT).show()
         SessionManager(activity).clearSession()
         activity.startActivity(Intent(activity, LoginActivity::class.java))

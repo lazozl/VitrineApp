@@ -24,6 +24,10 @@ class OrderDetailActivity : AppCompatActivity() {
         binding = ActivityOrderDetailBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
+        binding.back.setOnClickListener {
+            finish()
+        }
+
         val token = SessionManager(this).getAccessToken()
         if (token == null) {
             startActivity(Intent(this, LoginActivity::class.java))
@@ -40,7 +44,6 @@ class OrderDetailActivity : AppCompatActivity() {
         loadOrder()
     }
 
-    // GET /orders/{id}
     private fun loadOrder() {
         binding.progressBar.visibility = View.VISIBLE
         lifecycleScope.launch {
@@ -62,7 +65,6 @@ class OrderDetailActivity : AppCompatActivity() {
                     }
                     binding.tvItems.text = itemsText
                 } else if (response.isSuccessful) {
-                    // empty array means the order was not found
                     binding.tvItems.text = "Order not found"
                 } else {
                     showApiError(this@OrderDetailActivity, response.code(), response.errorBody()?.string())
@@ -74,7 +76,6 @@ class OrderDetailActivity : AppCompatActivity() {
         }
     }
 
-    // GET /orders/{id}/status
     private fun refreshStatus() {
         binding.progressBar.visibility = View.VISIBLE
         lifecycleScope.launch {

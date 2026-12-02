@@ -6,6 +6,14 @@
     android:fitsSystemWindows="true"
     android:orientation="vertical">
 
+    <ImageButton
+        android:id="@+id/back"
+        android:layout_width="64dp"
+        android:layout_height="64dp"
+        android:src="?attr/homeAsUpIndicator"
+        android:background="?attr/selectableItemBackgroundBorderless"
+        android:contentDescription="Back" />
+
     <TextView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"

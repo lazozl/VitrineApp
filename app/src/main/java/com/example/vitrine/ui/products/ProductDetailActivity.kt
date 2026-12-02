@@ -72,11 +72,9 @@ class ProductDetailActivity : AppCompatActivity() {
 
         lifecycleScope.launch {
             try {
-                // we need the cart_id first
                 val cartResponse = ApiClient.service.getCart(bearerToken, mapOf())
                 val cart = cartResponse.body()
                 if (cartResponse.isSuccessful && cart != null) {
-                    // check if the product is already in the cart
                     var alreadyInCart = false
                     for (item in cart.items) {
                         if (item.product_id == productId) {

@@ -29,6 +29,10 @@ class CartActivity : AppCompatActivity() {
         binding = ActivityCartBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
+        binding.back.setOnClickListener {
+            finish()
+        }
+
         val token = SessionManager(this).getAccessToken()
         if (token == null) {
             startActivity(Intent(this, LoginActivity::class.java))
@@ -40,7 +44,6 @@ class CartActivity : AppCompatActivity() {
         adapter = CartAdapter(emptyList(),
             onPlusClick = { item -> updateQuantity(item, item.quantity + 1) },
             onMinusClick = { item ->
-                // the API does not accept 0, so use Remove instead
                 if (item.quantity > 1) {
                     updateQuantity(item, item.quantity - 1)
                 } else {
@@ -145,7 +148,6 @@ class CartActivity : AppCompatActivity() {
                     startActivity(Intent(this@CartActivity, OrdersActivity::class.java))
                     finish()
                 } else {
-                    // CART_EMPTY / PRODUCT_UNAVAILABLE alerts from the API guide
                     showApiError(this@CartActivity, response.code(), response.errorBody()?.string())
                 }
             } catch (e: IOException) {

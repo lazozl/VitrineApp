@@ -23,6 +23,10 @@ class OrdersActivity : AppCompatActivity() {
         binding = ActivityOrdersBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
+        binding.back.setOnClickListener {
+            finish()
+        }
+
         val token = SessionManager(this).getAccessToken()
         if (token == null) {
             startActivity(Intent(this, LoginActivity::class.java))

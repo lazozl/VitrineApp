@@ -28,7 +28,6 @@ class OrderAdapter(
     override fun onBindViewHolder(holder: OrderViewHolder, position: Int) {
         val order = orderList[position]
 
-        // newest order is first, so number them from the bottom
         holder.tvOrderNumber.text = "Order #${orderList.size - position}"
         holder.tvStatus.text = order.status
         holder.tvTotal.text = "Total: ${order.total_amount} SAR"
