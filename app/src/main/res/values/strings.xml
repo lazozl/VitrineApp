@@ -4,8 +4,6 @@
     <string name="profile_title">Profile</string>
     <string name="profile_email">Email address</string>
     <string name="profile_email_unavailable">Email unavailable</string>
-    <string name="profile_logout">Log out</string>
-    <string name="profile_logout_failed">Could not log out. Please try again.</string>
     <string name="profile_full_name">Full name</string>
     <string name="profile_phone">Phone number (optional)</string>
     <string name="profile_save">Save changes</string>
@@ -15,4 +13,17 @@
     <string name="profile_network_error">Check your internet connection and try again.</string>
     <string name="profile_name_required">Full name is required</string>
     <string name="profile_phone_invalid">Enter a valid phone number</string>
+    <string name="profile_logout">Log out</string>
+    <string name="profile_logout_failed">Could not log out. Please try again.</string>
+    <string name="navigation_back">Back</string>
+    <string name="product_details_title">Product Details</string>
+    <string name="product_add_to_cart">Add to Cart</string>
+    <string name="product_quantity">Quantity</string>
+    <string name="product_quantity_in_cart">Quantity in cart</string>
+    <string name="product_increase_quantity">Increase quantity</string>
+    <string name="product_decrease_quantity">Decrease quantity</string>
+    <string name="product_quantity_minus" translatable="false">−</string>
+    <string name="product_quantity_plus" translatable="false">+</string>
+    <string name="product_subtotal">Total: %1$.2f SAR</string>
+    <string name="product_added_to_cart">Added to cart</string>
 </resources>
