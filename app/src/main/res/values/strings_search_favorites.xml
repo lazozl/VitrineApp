@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sf_search_title">Search</string>
+    <string name="sf_back">Back</string>
+    <string name="sf_search_hint">Search products or services…</string>
+    <string name="sf_filter">Filters</string>
+    <string name="sf_filters_title">Filter Products</string>
+    <string name="sf_vitrine_label">Vitrine</string>
+    <string name="sf_category_label">Category</string>
+    <string name="sf_availability_label">Availability</string>
+    <string name="sf_all_vitrines">All Vitrines</string>
+    <string name="sf_all_categories">All Categories</string>
+    <string name="sf_all_availability">All</string>
+    <string name="sf_min_price">Min Price (SAR)</string>
+    <string name="sf_max_price">Max Price (SAR)</string>
+    <string name="sf_available_only">Available products only</string>
+    <string name="sf_apply_filters">Apply Filters</string>
+    <string name="sf_reset_filters">Reset</string>
+    <string name="sf_available">Available</string>
+    <string name="sf_unavailable">Out of Stock</string>
+    <string name="sf_no_results">No matching products found</string>
+    <string name="sf_clear_filters">Clear Filters</string>
+    <string name="sf_retry">Retry</string>
+    <string name="sf_refresh">Refresh</string>
+    <string name="sf_favorites_title">My Favorites</string>
+    <string name="sf_empty_favorites">Your favorites list is empty</string>
+    <string name="sf_added_favorite">Added to favorites</string>
+    <string name="sf_removed_favorite">Removed from favorites</string>
+    <string name="sf_undo">Undo</string>
+    <string name="sf_invalid_price_range">Min price cannot be greater than max price</string>
+    <string name="sf_invalid_price_value">Enter a valid non-negative price</string>
+    <string name="sf_session_expired">Session expired. Please log in again.</string>
+    <string name="sf_network_error">Connection error. Please try again.</string>
+    <string name="sf_currency_format">%.2f SAR</string>
+    <string name="sf_results_count">%d results</string>
+    <string name="sf_favorites_count">%d saved</string>
+</resources>

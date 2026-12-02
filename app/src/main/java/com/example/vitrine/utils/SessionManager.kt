@@ -3,8 +3,10 @@ package com.example.vitrine.utils
 import android.content.Context
 import android.security.keystore.KeyGenParameterSpec
 import android.security.keystore.KeyProperties
+import android.util.AtomicFile
 import android.util.Base64
 import com.example.vitrine.data.model.AuthResponse
+import com.example.vitrine.data.model.AuthUser
 import com.google.gson.Gson
 import java.io.File
 import java.security.KeyStore
@@ -20,10 +22,12 @@ import kotlinx.coroutines.sync.withLock
 class SessionManager(context: Context) {
 
     private val file = File(context.noBackupFilesDir, "vitrine_session")
+    private val sessionFile = AtomicFile(file)
     private val gson = Gson()
     private val keyAlias = "VitrineSessionKey"
     companion object {
         private val refreshLock = Mutex()
+        private val sessionFileLock = Any()
     }
 
     data class Session(
@@ -33,7 +37,8 @@ class SessionManager(context: Context) {
         val userId: String,
         val email: String,
         val fullName: String,
-        val groupCode: String
+        val groupCode: String,
+        val phone: String? = null
     )
 
     private fun getKey(): SecretKey {
@@ -77,29 +82,49 @@ class SessionManager(context: Context) {
             user.id,
             user.email.orEmpty(),
             user.userMetadata?.fullName.orEmpty(),
-            user.userMetadata?.groupCode.orEmpty()
+            user.userMetadata?.groupCode.orEmpty(),
+            user.userMetadata?.phone
         )
 
-        return try {
+        return writeSession(session)
+    }
+
+    fun updateProfile(user: AuthUser): Boolean = synchronized(sessionFileLock) {
+        val session = getSession() ?: return@synchronized false
+        if (session.userId != user.id) return@synchronized false
+        val metadata = user.userMetadata ?: return@synchronized false
+
+        writeSession(
+            session.copy(fullName = metadata.fullName.orEmpty(), phone = metadata.phone)
+        )
+    }
+
+    private fun writeSession(session: Session): Boolean = synchronized(sessionFileLock) {
+        try {
             val cipher = Cipher.getInstance("AES/GCM/NoPadding")
             cipher.init(Cipher.ENCRYPT_MODE, getKey())
 
             val json = gson.toJson(session)
             val encrypted = cipher.doFinal(json.toByteArray(Charsets.UTF_8))
 
-            file.writeText("${encode(cipher.iv)}:${encode(encrypted)}")
+            val stream = sessionFile.startWrite()
+            try {
+                stream.write("${encode(cipher.iv)}:${encode(encrypted)}".toByteArray(Charsets.UTF_8))
+                sessionFile.finishWrite(stream)
+            } catch (e: Exception) {
+                sessionFile.failWrite(stream)
+                return@synchronized false
+            }
             true
         } catch (e: Exception) {
             false
         }
     }
 
-    fun getSession(): Session? {
-        if (!file.exists()) return null
-
-        return try {
-            val parts = file.readText().split(":", limit = 2)
-            if (parts.size != 2) return null
+    fun getSession(): Session? = synchronized(sessionFileLock) {
+        try {
+            val parts = String(sessionFile.readFully(), Charsets.UTF_8).split(":", limit = 2)
+            if (parts.size != 2) return@synchronized null
 
             val cipher = Cipher.getInstance("AES/GCM/NoPadding")
             cipher.init(
@@ -135,22 +160,25 @@ class SessionManager(context: Context) {
             RefreshRequest(token)
         )
 
-        val auth = response.body()
-
-        if (response.isSuccessful && auth != null) {
-            saveSession(auth)
-        } else {
-            if (response.code() == 400 || response.code() == 401) {
-                clearSession()
+        synchronized(sessionFileLock) {
+            if (getRefreshToken() != token) return@synchronized isLoggedIn()
+            val auth = response.body()
+            if (response.isSuccessful && auth != null) {
+                saveSession(auth)
+            } else {
+                if (response.code() == 400 || response.code() == 401) clearSession()
+                false
             }
-            false
         }
     }
 
 
     fun isLoggedIn(): Boolean = !getAccessToken().isNullOrBlank()
 
-    fun clearSession(): Boolean = file.delete() || !file.exists()
+    fun clearSession(): Boolean = synchronized(sessionFileLock) {
+        sessionFile.delete()
+        !file.exists()
+    }
 
     private fun encode(data: ByteArray): String =
         Base64.encodeToString(data, Base64.NO_WRAP)
