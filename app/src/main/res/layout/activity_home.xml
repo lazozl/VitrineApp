@@ -14,6 +14,16 @@
         tools:src="@mipmap/ic_launcher"
         app:layout_constraintTop_toTopOf="parent" />
 
+    <ImageButton
+        android:id="@+id/back"
+        android:layout_width="64dp"
+        android:layout_height="64dp"
+        android:src="?attr/homeAsUpIndicator"
+        android:background="?attr/selectableItemBackgroundBorderless"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        android:contentDescription="Back"/>
+
     <LinearLayout
         android:id="@+id/vitrineDetails"
         android:layout_width="match_parent"

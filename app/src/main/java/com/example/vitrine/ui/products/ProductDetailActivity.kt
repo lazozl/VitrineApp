@@ -16,6 +16,10 @@ class ProductDetailActivity : AppCompatActivity() {
         binding = ActivityProductBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
+        binding.back.setOnClickListener {
+            finish()
+        }
+
         val id = intent.getStringExtra("PRODUCT_ID") ?: ""
         val name = intent.getStringExtra("PRODUCT_NAME") ?: ""
         val description = intent.getStringExtra("PRODUCT_DESCRIPTION") ?: "No description available"
