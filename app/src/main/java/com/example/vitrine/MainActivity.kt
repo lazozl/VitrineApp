@@ -8,6 +8,9 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import com.example.vitrine.databinding.ActivityMainBinding
 import com.example.vitrine.ui.auth.LoginActivity
+import com.example.vitrine.ui.cart.CartActivity
+import com.example.vitrine.ui.home.HomeActivity
+import com.example.vitrine.ui.orders.OrdersActivity
 import com.example.vitrine.ui.profile.ProfileActivity
 import com.example.vitrine.utils.SessionManager
 
@@ -30,6 +33,15 @@ class MainActivity : AppCompatActivity() {
         }
         binding.openProfile.setOnClickListener {
             startActivity(Intent(this, ProfileActivity::class.java))
+        }
+        binding.openHome.setOnClickListener {
+            startActivity(Intent(this, HomeActivity::class.java))
+        }
+        binding.openCart.setOnClickListener {
+            startActivity(Intent(this, CartActivity::class.java))
+        }
+        binding.openOrders.setOnClickListener {
+            startActivity(Intent(this, OrdersActivity::class.java))
         }
     }
 }

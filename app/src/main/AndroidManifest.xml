@@ -48,6 +48,18 @@
             android:name=".ui.products.ProductDetailActivity"
             android:exported="false" />
 
+        <activity
+            android:name=".ui.cart.CartActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".ui.orders.OrdersActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".ui.orders.OrderDetailActivity"
+            android:exported="false" />
+
     </application>
 
 </manifest>
