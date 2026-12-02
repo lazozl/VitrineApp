@@ -36,7 +36,17 @@ data class AuthUser(
 
 data class UserMetadata(
     @SerializedName("full_name") val fullName: String?,
-    @SerializedName("group_code") val groupCode: String?
+    @SerializedName("group_code") val groupCode: String?,
+    val phone: String? = null
+)
+
+data class UpdateProfileRequest(
+    val data: EditableProfile
+)
+
+data class EditableProfile(
+    @SerializedName("full_name") val fullName: String,
+    val phone: String
 )
 
 data class RefreshRequest(
