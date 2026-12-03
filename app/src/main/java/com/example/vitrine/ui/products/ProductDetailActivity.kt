@@ -8,21 +8,21 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
-import androidx.core.view.updatePadding
 import androidx.core.view.isVisible
+import androidx.core.view.updatePadding
 import androidx.lifecycle.lifecycleScope
 import com.bumptech.glide.Glide
 import com.example.vitrine.R
 import com.example.vitrine.data.api.ApiClient
 import com.example.vitrine.data.model.AddToCartRequest
 import com.example.vitrine.data.model.QuantityRequest
+import com.example.vitrine.data.repository.SearchFavoritesRepository
 import com.example.vitrine.databinding.ActivityProductBinding
 import com.example.vitrine.ui.auth.LoginActivity
 import com.example.vitrine.utils.SessionManager
 import com.example.vitrine.utils.showApiError
 import kotlinx.coroutines.launch
 import java.io.IOException
-
 
 class ProductDetailActivity : AppCompatActivity() {
     private lateinit var binding: ActivityProductBinding
@@ -33,6 +33,7 @@ class ProductDetailActivity : AppCompatActivity() {
     private var selectedQuantity = 1
     private var quantityInCart: Int? = null
     private var cartBusy = false
+    private var favoriteBusy = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -56,9 +57,9 @@ class ProductDetailActivity : AppCompatActivity() {
         val categoryName = intent.getStringExtra("PRODUCT_CATEGORY") ?: "General"
         val isAvailable = intent.getBooleanExtra("PRODUCT_AVAILABLE", false)
 
-        binding.productName.setText(name)
-        binding.productDescription.setText(description)
-        binding.productCategory.setText(categoryName)
+        binding.productName.text = name
+        binding.productDescription.text = description
+        binding.productCategory.text = categoryName
         binding.productPrice.text = getString(R.string.sf_currency_format, unitPrice)
         Glide.with(this)
             .load(imageUrl)
@@ -75,6 +76,14 @@ class ProductDetailActivity : AppCompatActivity() {
         binding.increaseQuantity.setOnClickListener { changeQuantity(1) }
         binding.addToCart.setOnClickListener { saveCartQuantity(selectedQuantity) }
         renderQuantity()
+
+        SearchFavoritesRepository.syncTokenFromSession(this)
+        binding.addToFavorite.isEnabled = productId.isNotBlank()
+        SearchFavoritesRepository.favoriteIds.observe(this) { ids ->
+            val isFav = ids.contains(productId)
+            binding.addToFavorite.text = if (isFav) "Remove from Favorites" else "Add to Favorites"
+        }
+        binding.addToFavorite.setOnClickListener { toggleFavorite() }
     }
 
     override fun onResume() {
@@ -93,6 +102,38 @@ class ProductDetailActivity : AppCompatActivity() {
     override fun onSaveInstanceState(outState: Bundle) {
         outState.putInt(SELECTED_QUANTITY, selectedQuantity)
         super.onSaveInstanceState(outState)
+    }
+
+    private fun toggleFavorite() {
+        if (productId.isBlank() || favoriteBusy) return
+        if (sessionManager.getAccessToken() == null) {
+            startActivity(Intent(this, LoginActivity::class.java))
+            finish()
+            return
+        }
+
+        SearchFavoritesRepository.syncTokenFromSession(this)
+        favoriteBusy = true
+        binding.addToFavorite.isEnabled = false
+        lifecycleScope.launch {
+            try {
+                SearchFavoritesRepository.toggleFavorite(productId)
+                    .onSuccess { isFav ->
+                        val message = if (isFav) "Added to favorites" else "Removed from favorites"
+                        Toast.makeText(this@ProductDetailActivity, message, Toast.LENGTH_SHORT).show()
+                    }
+                    .onFailure { error ->
+                        Toast.makeText(
+                            this@ProductDetailActivity,
+                            error.message ?: "Failed to update favorite",
+                            Toast.LENGTH_SHORT
+                        ).show()
+                    }
+            } finally {
+                favoriteBusy = false
+                binding.addToFavorite.isEnabled = productId.isNotBlank()
+            }
+        }
     }
 
     private fun changeQuantity(delta: Int) {
